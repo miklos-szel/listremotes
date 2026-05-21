@@ -1,0 +1,28 @@
+# Build outputs
+Frameworks/
+*.xcframework
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+build/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Go
+rclone-bridge/go.sum
+
+# macOS
+.DS_Store
+
+# Xcode user data
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+*.xcuserprefs
+
+# Secrets — never commit a real rclone.conf
+rclone.conf
+*.conf

@@ -1,0 +1,106 @@
+name: rclone-anywhere
+options:
+  bundleIdPrefix: com.miklos-szel
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  defaultConfig: Debug
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    DEVELOPMENT_TEAM: "" # Set this to your team ID, or sign in Xcode
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+# ---------------------------------------------------------------------------
+# Local SPM packages — code shared between the app and (future) extension.
+# ---------------------------------------------------------------------------
+packages:
+  RcloneShared:
+    path: Shared
+
+# ---------------------------------------------------------------------------
+# Targets
+# ---------------------------------------------------------------------------
+targets:
+  rclone-anywhere:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    resources:
+      - path: App/Resources
+        optional: true
+    dependencies:
+      - package: RcloneShared
+      - framework: Frameworks/Rclone.xcframework
+        embed: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Rclone Anywhere
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # Required so canOpenURL("vlc-x-callback://...") works on iOS 9+.
+        LSApplicationQueriesSchemes:
+          - vlc-x-callback
+          - vlc
+        # Register Rclone Anywhere as a target for "Copy to..." / "Open in..."
+        # from any app showing a text or data file (Files, Preview, Mail, …).
+        # We accept text & data broadly so users can pick a config file even
+        # if the source app reports a generic UTI.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: rclone configuration
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.plain-text
+              - public.text
+              - public.data
+              - public.content
+            CFBundleTypeIconFiles: []
+        # Rclone Anywhere declares its own custom scheme for FileProvider wake-up
+        # in Phase 2; harmless to register early.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.miklos-szel.rclone-anywhere.scheme
+            CFBundleURLSchemes:
+              - rclone-anywhere
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: App/rclone-anywhere.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.miklos-szel.rclone-anywhere
+        # NOTE: no iCloud entitlements here. iCloud capability requires a
+        # paid Apple Developer account; personal/free teams can't sign with
+        # it. The planned iCloud Drive auto-sync feature will need them
+        # back, but that's a paid-team-only feature anyway.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.miklos-szel.rclone-anywhere
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Not used; required only if user picks photos.
+        # Embed the local SwiftUI previews framework when building Debug.
+        ENABLE_PREVIEWS: YES
+        # Go's net package on iOS resolves DNS via libresolv (res_9_*).
+        # Without this, the Rclone framework fails to link with
+        # "Undefined symbols _res_9_ninit / _res_9_nsearch / _res_9_nclose".
+        OTHER_LDFLAGS: $(inherited) -lresolv
