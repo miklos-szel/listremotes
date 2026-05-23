@@ -1,0 +1,44 @@
+{
+  "name": "Rclone Anywhere",
+  "subtitle": "Browse rclone remotes from iOS.",
+  "description": "Rclone Anywhere browses rclone remotes (SFTP, S3, WebDAV, crypt, and every other backend rclone supports). Preview files, save to Files, share, or open in VLC. All remote-protocol logic comes straight from upstream rclone — nothing is reimplemented in Swift.",
+  "iconURL": "https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/App/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+  "website": "https://github.com/miklos-szel/rclone-anywhere",
+  "tintColor": "#3D7DD6",
+  "featuredApps": [
+    "com.miklos-szel.rclone-anywhere"
+  ],
+  "apps": [
+    {
+      "name": "Rclone Anywhere",
+      "bundleIdentifier": "com.miklos-szel.rclone-anywhere",
+      "developerName": "Miklos Szel",
+      "subtitle": "Browse rclone remotes from iOS.",
+      "localizedDescription": "Rclone Anywhere is an iOS browser for rclone remotes. Preview files inline with QuickLook, save to Files, share via the system share sheet, or stream straight to VLC. Supports every backend rclone does — SFTP, S3, WebDAV, Backblaze B2, crypt, and the rest — because the wire protocol implementation is upstream rclone (Go), called via gomobile. Nothing is reimplemented in Swift.",
+      "iconURL": "https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/App/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+      "tintColor": "#3D7DD6",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "marketingVersion": "0.1.0",
+          "date": "2026-05-23",
+          "localizedDescription": "Initial release. Browse rclone remotes, preview, save, share, open in VLC.",
+          "downloadURL": "https://github.com/miklos-szel/rclone-anywhere/releases/download/v0.1.0/rclone-anywhere.ipa",
+          "size": 21624135,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [
+          "com.apple.security.application-groups"
+        ],
+        "privacy": {
+          "NSPhotoLibraryUsageDescription": "Used only if you pick photos to upload to a remote."
+        }
+      }
+    }
+  ],
+  "news": []
+}
