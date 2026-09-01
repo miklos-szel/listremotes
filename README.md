@@ -9,6 +9,33 @@ unchanged.
 > permission from the rclone project or include a clear "unofficial" disclaimer
 > in the App Store listing.
 
+## Install
+
+Rclone Anywhere isn't on the App Store. Install it via
+[SideStore](https://sidestore.io) (or AltStore) as an AltStore-source app:
+
+1. In SideStore, go to **Sources** → **+** and add:
+
+   ```
+   https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/apps.json
+   ```
+
+   Or tap this deep link on the device (opens SideStore directly to the
+   add-source screen):
+
+   ```
+   sidestore://source?url=https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/apps.json
+   ```
+
+2. Find **Rclone Anywhere** under the source and install.
+
+The shipped `.ipa` is deliberately **unsigned** — SideStore re-signs it on
+your device with your own Apple ID at install time, the same as any other
+sideloaded app. With a free Apple ID, that signature (and the app) expires
+after **7 days** and needs a refresh from SideStore; a paid Apple Developer
+account extends this to a year. See `Scripts/release.sh` and `apps.json` if
+you want to build and host your own copy instead.
+
 ## Status
 
 - **Phase 1:** browse remotes, preview (QuickLook with Done + Share in the

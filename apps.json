@@ -1,13 +1,11 @@
 {
-  "name": "Rclone Anywhere",
-  "subtitle": "Browse rclone remotes from iOS.",
-  "description": "Rclone Anywhere browses rclone remotes (SFTP, S3, WebDAV, crypt, and every other backend rclone supports). Preview files, save to Files, share, or open in VLC. All remote-protocol logic comes straight from upstream rclone — nothing is reimplemented in Swift.",
+  "name": "Miklos Szel's Apps",
+  "identifier": "com.miklos-szel.altstore-source",
+  "subtitle": "Rclone Anywhere and other apps.",
+  "description": "AltStore/SideStore source for Miklos Szel's apps.",
   "iconURL": "https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/App/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
   "website": "https://github.com/miklos-szel/rclone-anywhere",
   "tintColor": "#3D7DD6",
-  "featuredApps": [
-    "com.miklos-szel.rclone-anywhere"
-  ],
   "apps": [
     {
       "name": "Rclone Anywhere",
@@ -18,15 +16,16 @@
       "iconURL": "https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/App/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
       "tintColor": "#3D7DD6",
       "category": "utilities",
+      "screenshots": [],
       "versions": [
         {
           "version": "0.1.0",
           "buildVersion": "1",
-          "marketingVersion": "0.1.0",
-          "date": "2026-05-23",
+          "date": "2026-05-23T15:55:49Z",
           "localizedDescription": "Initial release. Browse rclone remotes, preview, save, share, open in VLC.",
           "downloadURL": "https://github.com/miklos-szel/rclone-anywhere/releases/download/v0.1.0/rclone-anywhere.ipa",
           "size": 21624135,
+          "sha256": "0888a882184582f5d36764531182bac7916b74d34e6c5d049d85b5300d6bc46e",
           "minOSVersion": "17.0"
         }
       ],

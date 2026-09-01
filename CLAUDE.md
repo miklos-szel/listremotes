@@ -136,6 +136,25 @@ codesign --force --sign - --entitlements <minimal-plist> \
 `Scripts/build-and-install.sh` automates this. On a real-team signed build
 this whole dance is unnecessary.
 
+### AltStore/SideStore distribution
+
+`apps.json` (repo root) is the AltStore v2 source manifest that SideStore
+reads to offer installs; each version entry's `downloadURL`/`size`/`sha256`
+must match a real asset on a real GitHub release exactly, or SideStore's
+install/update check fails. **`Scripts/release.sh` is the only supported way
+to touch `apps.json` or cut a release** — it builds the unsigned IPA
+(`Scripts/build-unsigned-ipa.sh`), verifies the built bundle's version
+against what's being published, uploads the GitHub release asset, and
+rewrites `apps.json` in the same commit, in an order that never lets the
+manifest point at a download that doesn't exist yet. Don't hand-edit
+`apps.json`'s version entries or upload a release asset out of band — do it
+by running `Scripts/release.sh <version> [notes-file]` instead.
+
+The shipped `.ipa` must stay **unsigned** (no `embedded.mobileprovision`, no
+`_CodeSignature`) — SideStore re-signs with the installing user's own Apple
+ID. Never publish the output of `Scripts/build-and-install.sh`; that's a
+dev-signed simulator build.
+
 ## Code conventions specific to this repo
 
 - **Single rclone source of truth.** Never reimplement an rclone behaviour in
