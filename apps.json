@@ -19,6 +19,16 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.1.1",
+          "buildVersion": "2",
+          "date": "2026-09-01T20:18:24Z",
+          "localizedDescription": "First release built and published through the new release pipeline (Scripts/release.sh). No app-behavior changes since 0.1.0 — same browse/preview/save/share/open-in-VLC feature set. This release exists to validate the AltStore/SideStore distribution flow end to end.",
+          "downloadURL": "https://github.com/miklos-szel/rclone-anywhere/releases/download/v0.1.1/rclone-anywhere.ipa",
+          "size": 20593898,
+          "sha256": "208dd496b3f848bf4148561cc08f81a6857405066359c74f5f9b99bcdc22ba51",
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.1.0",
           "buildVersion": "1",
           "date": "2026-05-23T15:55:49Z",
