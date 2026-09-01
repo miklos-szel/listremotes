@@ -1,8 +1,8 @@
 {
-  "name": "Miklos Szel's Apps",
-  "identifier": "com.miklos-szel.altstore-source",
-  "subtitle": "Rclone Anywhere and other apps.",
-  "description": "AltStore/SideStore source for Miklos Szel's apps.",
+  "name": "Rclone Anywhere",
+  "identifier": "com.miklos-szel.rclone-anywhere.source",
+  "subtitle": "Browse rclone remotes from iOS.",
+  "description": "AltStore/SideStore source for Rclone Anywhere.",
   "iconURL": "https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/App/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
   "website": "https://github.com/miklos-szel/rclone-anywhere",
   "tintColor": "#3D7DD6",
