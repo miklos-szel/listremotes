@@ -5,14 +5,6 @@ struct FavoritesView: View {
     @Environment(FavoritesStore.self) private var favorites
     @State private var navPath: [BrowserStep] = []
 
-    /// Group favorites by remote, preserving recent-first within each group.
-    private var grouped: [(remote: String, items: [Favorite])] {
-        let byRemote = Dictionary(grouping: favorites.items, by: { $0.remote })
-        return byRemote
-            .map { (remote: $0.key, items: $0.value.sorted { $0.addedAt > $1.addedAt }) }
-            .sorted { $0.remote.localizedCaseInsensitiveCompare($1.remote) == .orderedAscending }
-    }
-
     var body: some View {
         NavigationStack(path: $navPath) {
             Group {
@@ -24,7 +16,7 @@ struct FavoritesView: View {
                     }
                 } else {
                     List {
-                        ForEach(grouped, id: \.remote) { group in
+                        ForEach(favorites.groupedItems) { group in
                             Section(group.remote) {
                                 ForEach(group.items) { fav in
                                     NavigationLink(value: BrowserStep(remote: fav.remote, path: fav.path)) {
@@ -52,12 +44,14 @@ struct FavoritesView: View {
 
     @ViewBuilder
     private func favoriteRow(_ fav: Favorite) -> some View {
+        let name = displayName(for: fav)
         HStack(spacing: 12) {
             Image(systemName: "folder.fill")
                 .foregroundStyle(.yellow)
                 .frame(width: 24)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(displayName(for: fav)).font(.body)
+                Text(name).font(.body)
                 if !fav.path.isEmpty {
                     Text(fav.path).font(.caption).foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
@@ -66,6 +60,8 @@ struct FavoritesView: View {
             Spacer()
         }
         .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(name), in \(fav.remote)")
     }
 
     private func displayName(for fav: Favorite) -> String {

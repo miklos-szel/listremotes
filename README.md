@@ -1,8 +1,7 @@
 # Rclone Anywhere (iOS)
 
-Unofficial iOS app that browses and (eventually) mounts rclone remotes. Wraps
-the upstream rclone Go library — every backend rclone supports works here
-unchanged.
+Unofficial iOS app that browses rclone remotes. Wraps the upstream rclone Go
+library — every backend rclone supports works here unchanged.
 
 > **Naming note.** "rclone" is a registered trademark of Nick Craig-Wood. This
 > repository is a personal project; before any App Store submission, secure
@@ -11,8 +10,12 @@ unchanged.
 
 ## Install
 
-Rclone Anywhere isn't on the App Store. Install it via
-[SideStore](https://sidestore.io) (or AltStore) as an AltStore-source app:
+Rclone Anywhere is being prepared for release as a **free App Store app**. In
+the meantime, you can install unsigned builds via
+[SideStore](https://sidestore.io) (or AltStore), or build and sign it yourself
+from source with Xcode.
+
+### SideStore / AltStore
 
 1. In SideStore, go to **Sources** → **+** and add:
 
@@ -29,137 +32,166 @@ Rclone Anywhere isn't on the App Store. Install it via
 
 2. Find **Rclone Anywhere** under the source and install.
 
-The shipped `.ipa` is deliberately **unsigned** — SideStore re-signs it on
-your device with your own Apple ID at install time, the same as any other
-sideloaded app. With a free Apple ID, that signature (and the app) expires
-after **7 days** and needs a refresh from SideStore; a paid Apple Developer
-account extends this to a year. See `Scripts/release.sh` and `apps.json` if
-you want to build and host your own copy instead.
+The AltStore-source `.ipa` is deliberately **unsigned** — SideStore re-signs it
+on your device with your own Apple ID at install time. With a free Apple ID,
+that signature expires after **7 days** and needs a refresh from SideStore; a
+paid Apple Developer account extends this to a year. See `Scripts/release.sh`
+and `apps.json` for release automation.
 
 ## Status
 
-- **Phase 1:** browse remotes, preview (QuickLook with Done + Share in the
-  toolbar), Save to Files, Share Sheet, Open in VLC.
-- **Phase 2 (first cut):** Files-app mount via
-  `NSFileProviderReplicatedExtension`. Each rclone remote is its own
-  `NSFileProviderDomain` — they appear as separate locations under Browse in
-  Files. Read-only for now (write path coming in a follow-up). rclone runs
-  inside the extension directly; XPC offload to the main app is deferred
-  until memory shows it's needed.
+- **Current (Phase 1):** browse remotes, sort (name / date / size), search,
+  folder favorites, QuickLook preview, Save to Files, Share Sheet, Open in VLC
+  (RFC 7233 `Range` streaming over loopback HTTP), in-app remote editor (with
+  masked secrets, custom fields, rename, and delete confirmation), and Settings
+  cache management + debug log viewer.
+- **Files-app integration (Phase 2):** rolled back / deferred due to iOS
+  extension autorelease/memory constraints with gomobile. The App Group config
+  path remains supported for signed builds.
 
 ## Repository layout
 
 ```
 rclone-anywhere/
-├── rclone-bridge/                  Go module; exports a minimal API to Swift
-├── Scripts/build-rclone-framework.sh   gomobile bind → Rclone.xcframework
-├── Frameworks/                     Output of the build script (gitignored)
-├── Shared/                         Swift SPM package; binary-targets the framework
-├── App/                            SwiftUI app target sources
-├── FileProvider/                   Phase 2 extension (empty for now)
-└── project.yml                     xcodegen spec; generates rclone-anywhere.xcodeproj
+├── rclone-bridge/                      Go module + unit tests; exports C API via gomobile
+├── Scripts/
+│   ├── build-rclone-framework.sh       gomobile bind → Frameworks/Rclone.xcframework
+│   ├── build-and-install.sh            Build & install on simulator (--sim) or device (--device)
+│   ├── build-unsigned-ipa.sh           Build unsigned .ipa for AltStore/SideStore
+│   └── release.sh                      Tag, build, upload GitHub release, update apps.json
+├── Config/
+│   ├── Signing.xcconfig                Includes gitignored Local.xcconfig when present
+│   └── Local.xcconfig                  (gitignored) Optional DEVELOPMENT_TEAM override
+├── Frameworks/                         Output of build-rclone-framework.sh (gitignored)
+├── Shared/                             Local Swift package (RcloneShared)
+├── App/
+│   ├── Models/                         ConfigStore, FavoritesStore
+│   ├── Services/                       LocalHTTPServer, FileCacheManager
+│   ├── UI/                             SwiftUI screens + Components/
+│   └── Resources/                      Assets.xcassets, PrivacyInfo.xcprivacy
+├── apps.json                           AltStore/SideStore source manifest
+└── project.yml                         XcodeGen spec; generates rclone-anywhere.xcodeproj
 ```
 
 ## Prerequisites
 
-- **macOS** with Xcode 15.4+ installed (full Xcode — Command Line Tools alone
-  isn't enough; gomobile and the iOS build both need it).
+- **macOS** with full Xcode installed (Command Line Tools alone isn't enough).
 - **Go 1.22+** (`brew install go`).
 - **xcodegen** (`brew install xcodegen`).
-- Optional: an Apple Developer account if you want to run on a physical device
-  (a free Apple ID works; provisioning is just slower).
+- Optional: an Apple Developer team ID if you want to sign for physical
+  devices or App Store distribution.
 
-## First-time build
+## First-time build & signing
 
 ```bash
-# 1. Build the Go framework — slow on first run (~5–10 minutes); fast after.
+# 1. Build the Go framework (~5–10 minutes on first run; fast after).
 ./Scripts/build-rclone-framework.sh
 
-# 2. Generate the Xcode project from project.yml.
+# 2. (Optional) Configure your Apple Developer Team ID for automatic signing.
+cat <<'EOF' > Config/Local.xcconfig
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+EOF
+
+# 3. Generate the Xcode project from project.yml.
 xcodegen generate
 
-# 3. Open in Xcode.
+# 4. Open in Xcode.
 open rclone-anywhere.xcodeproj
 ```
 
-In Xcode: select the `rclone-anywhere` scheme, pick an iOS 17+ simulator, set
-your signing team if you have one, ⌘R.
+`Config/Local.xcconfig` is gitignored so your Team ID stays local while
+contributors without a paid team can still generate and build for the simulator.
 
-### Or, command-line on the booted simulator
+### Command-line install (simulator or device)
 
 ```bash
-# Boots a simulator first if you don't have one running:
-#   open -a Simulator
+# Booted iOS simulator (automatically falls back to ad-hoc App Group re-signing if needed):
 ./Scripts/build-and-install.sh
+
+# Connected physical iPhone (uses Config/Local.xcconfig or DEVELOPMENT_TEAM env var):
+./Scripts/build-and-install.sh --device <DEVICE_UDID>
 ```
 
-This builds, ad-hoc re-codesigns with just the App Group entitlement (so the
-FileProvider extension can read the same `rclone.conf` as the main app —
-Xcode drops App Group entitlements silently when no team is configured),
-seeds the sample config from `../rclone.conf` into the App Group container,
-installs, and launches. Then open Files → Browse to see the rclone remotes
-as locations.
+### Importing a config
 
-### Importing your own config
+On first launch, you can:
+- Pick `rclone.conf` from the Files app,
+- Paste the config text directly,
+- Build a remote in-app, or
+- Use "Open in Rclone Anywhere" / "Copy to Rclone Anywhere" from another app
+  (prompts before replacing an existing config).
 
-If you don't seed via the script, use the in-app import screen:
-- Pick `rclone.conf` from the Files app (drag onto the simulator first), or
-- Paste the file contents, or
-- Build a remote in-app.
-
-## What the build script does
+## Go bridge & tests
 
 `Scripts/build-rclone-framework.sh`:
 
 1. Installs `gomobile` / `gobind` into `$(go env GOPATH)/bin` if missing.
 2. Runs `gomobile init` (idempotent).
-3. `go mod tidy` in `rclone-bridge/` to pin rclone and transitive deps.
-4. `gomobile bind -target=ios,iossimulator -iosversion=17.0 -trimpath
-   -ldflags="-s -w"` and writes `Frameworks/Rclone.xcframework`.
+3. Runs `go mod tidy` in `rclone-bridge/`.
+4. Runs `gomobile bind -target=ios,iossimulator -iosversion=17.0 -tags=http2legacy -trimpath -ldflags="-s -w"` and writes `Frameworks/Rclone.xcframework`.
 
-Re-run any time you change `rclone-bridge/*.go` or want to pull a newer rclone
-release (bump in `go.mod`).
+(`-tags=http2legacy` keeps `google.golang.org/grpc@v1.67.1` building cleanly on
+Go 1.27+ with `golang.org/x/net@v0.54.0`.)
 
-## Architecture (Phase 1)
+Run Go checks and unit tests after editing `rclone-bridge/`:
 
-```
-SwiftUI ──► RcloneBridge (actor) ──► Rclone.xcframework (gomobile)
-                  │                          │
-                  ▼                          ▼
-            LocalHTTPServer ◄────── rclone fs.Object.Open
-            (127.0.0.1 only)
-                  │
-                  ▼
-       QuickLook / VLC / Files / Share
+```bash
+gofmt -l rclone-bridge/
+cd rclone-bridge && go vet -tags http2legacy ./... && go test -tags http2legacy -v ./...
 ```
 
-- All protocol code is in rclone's Go.
-- `RcloneBridge` is the Swift façade — single actor, serializes calls.
-- `LocalHTTPServer` streams file bytes for QuickLook on large files and for
-  VLC's `vlc-x-callback://x-callback-url/stream` URL handler.
-- Passwords in `rclone.conf` are obscured/unobscured via rclone's own helpers
-  exposed through the bridge — no reimplementation, no chance of drift.
+## Architecture
 
-## Configuration storage
+```
+SwiftUI Views ──► Stores / FileCacheManager ──► RcloneBridge (actor) ──► Rclone.xcframework (Go)
+                                                       │                        │
+                                                       │                        ├──► Go disk downloader (zero NSData FFI leak)
+                                                       ▼                        └──► Go net/http loopback (127.0.0.1:0, Range)
+                                                LocalHTTPServer                         │
+                                                       │                                ▼
+                                                       └──────────────────────────► QuickLook / VLC / Files / Share
+```
 
-`ConfigStore` writes the working config to the App Group container
-(`group.com.sedge.rclone-anywhere`). When the FileProvider extension lands in
-Phase 2, both processes read from the same file. If the App Group entitlement
-isn't provisioned (e.g. running unsigned on a simulator without a team), the
-store falls back to `Documents/rclone.conf`.
+- **Single rclone source of truth:** all backend protocol logic and password
+  `Obscure`/`Reveal` come from upstream rclone in Go.
+- **Zero-leak transfers:** `StartDownload` streams directly to disk in Go, and
+  `StartHTTPServer` serves `127.0.0.1:0` directly from Go's `net/http` with
+  constant-time 256-bit token validation and RFC 7233 `Range` support — avoiding
+  per-chunk `NSData` allocations across gomobile and keeping VLC playback
+  concurrent with UI browsing.
+- **iOS 26 gomobile safety:** `RcloneBridge` pins to a serial `DispatchQueue`,
+  retains returned gomobile Obj-C wrappers, and routes Swift error formatting
+  through `safeErrorMessage(_:)` to avoid `Error` → `NSError` autorelease crashes.
 
-## Known limitations / TODOs
+## Security & configuration storage
 
-- The `LocalHTTPServer` request parser is intentionally minimal — only `GET` /
-  `HEAD` on `/v1/file/...`, single `Range:` header. No keep-alive.
-- iCloud Drive auto-sync of `rclone.conf` is wired in the plan but not yet
-  implemented (TODO: `Services/ICloudConfigWatcher.swift`).
-- No upload/write path in Phase 1 — read-only browsing.
-- No background download manager; downloads happen in-process and stop if the
-  app suspends. Switch to `URLSession` background config when this hurts.
-- Binary size: untrimmed, expect ~40–60 MB added by the rclone framework. If
-  this becomes a problem, swap `_ "github.com/rclone/rclone/backend/all"` for
-  individual imports of just the backends you need.
+- **Storage location:** when the App Group entitlement is provisioned,
+  `rclone.conf` lives in the App Group container; otherwise it falls back to
+  `Application Support/rclone.conf` (never `Documents/`). Legacy `Documents/`
+  files from older builds are migrated automatically on launch.
+- **At-rest & backup protection:** `UIFileSharingEnabled` is `false`. Config,
+  favorites, logs, and cached files are marked `isExcludedFromBackup = true` and
+  protected with `FileProtectionType.completeUntilFirstUserAuthentication`.
+- **Safe config imports:** imports enforce a 2 MB limit, validate against
+  rclone before replacing the existing config (rolling back on error), and ask
+  for confirmation before overwriting an existing config via `.onOpenURL`.
+- **Bounded cache:** preview files are cached under `Caches/previews/` with
+  SHA-256 keys, `size` + `modTime` validation, and a 250 MB LRU cap. You can
+  clear all cached previews and downloads at any time in **Settings**.
+
+## Known limitations / App Store checklist
+
+- **Bundle ID & App Group ownership:** before submitting to App Store Connect,
+  ensure `PRODUCT_BUNDLE_IDENTIFIER` and `appGroupID` (if keeping App Groups)
+  belong to your publishing Apple Developer team (`Config/Local.xcconfig`), or
+  remove the App Group entitlement until a helper extension is shipped.
+- **Trademark & export compliance:** confirm rclone trademark disclaimer/approval
+  and review `ITSAppUsesNonExemptEncryption` (standard HTTPS/SSH/crypt review)
+  before App Store submission.
+- **Read-only browsing:** no upload/write operations yet.
+- **In-process downloads:** downloads stop if iOS suspends the app.
+- **Binary size:** `_ "github.com/rclone/rclone/backend/all"` bundles every
+  rclone backend (~40–60 MB in the app binary); trim imports if needed.
 
 ## License notes
 
@@ -168,4 +200,4 @@ This codebase glues open-source pieces together:
 - **rclone** — MIT — https://github.com/rclone/rclone
 - **golang.org/x/mobile** — BSD-3-Clause
 
-Add an LICENSE file (likely MIT) before publishing.
+Add a `LICENSE` file before publishing.

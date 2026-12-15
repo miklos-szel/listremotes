@@ -94,7 +94,53 @@ public actor RcloneBridge {
     }
 
     // ---------------------------------------------------------------------
-    // Streaming reads
+    // Zero-leak disk downloads
+    // ---------------------------------------------------------------------
+
+    public func startDownload(remote: String, path: String, to destURL: URL) throws -> Int64 {
+        var jobID: Int64 = 0
+        var err: NSError?
+        BridgeStartDownload(remote, path, destURL.path, &jobID, &err)
+        try retainBridgeOutputAndThrowIfNeeded(err)
+        return jobID
+    }
+
+    /// Returns bytes written so far (>= 0) while active, or -1 when finished.
+    public func downloadProgress(_ id: Int64) throws -> Int64 {
+        var written: Int64 = 0
+        var err: NSError?
+        BridgeDownloadProgress(id, &written, &err)
+        try retainBridgeOutputAndThrowIfNeeded(err)
+        return written
+    }
+
+    public func cancelDownload(_ id: Int64) {
+        BridgeCancelDownload(id)
+    }
+
+    // ---------------------------------------------------------------------
+    // Zero-leak loopback HTTP server
+    // ---------------------------------------------------------------------
+
+    public func startHTTPServer(token: String) throws -> UInt16 {
+        var rawPort: Int64 = 0
+        var err: NSError?
+        BridgeStartHTTPServer(token, &rawPort, &err)
+        try retainBridgeOutputAndThrowIfNeeded(err)
+        guard let port = UInt16(exactly: rawPort), port > 0 else {
+            throw RcloneError.underlying("invalid HTTP server port \(rawPort)")
+        }
+        return port
+    }
+
+    public func stopHTTPServer() {
+        var err: NSError?
+        BridgeStopHTTPServer(&err)
+        if let err { _ = Unmanaged.passRetained(err) }
+    }
+
+    // ---------------------------------------------------------------------
+    // Streaming reads (legacy handle API)
     // ---------------------------------------------------------------------
 
     /// Opens a range on `remote:path`. Returns an opaque handle; caller must
@@ -142,14 +188,10 @@ public actor RcloneBridge {
     /// backing storage is owned by the Go runtime. When ARC eventually
     /// releases them — at autorelease pool drain time — the dealloc paths
     /// touch Go memory that has been moved or freed by Go's GC, and the
-    /// process crashes (EXC_BAD_ACCESS in objc_release). Pinning the
-    /// actor to a private DispatchSerialQueue did not help: the pool drain
-    /// crashes the same way on any queue.
+    /// process crashes (EXC_BAD_ACCESS in objc_release).
     ///
     /// Workaround: never let those objects deallocate. `passRetained` bumps
-    /// the refcount past what ARC will ever release. We leak one Obj-C
-    /// object per gomobile call (small NSString or NSData per List/Stat;
-    /// 256 KB chunks per Read — see commit message for the size discussion).
+    /// the refcount past what ARC will ever release.
     private func retainBridgeOutputAndThrowIfNeeded(_ err: NSError?) throws {
         if let err {
             _ = Unmanaged.passRetained(err)
@@ -171,11 +213,6 @@ public actor RcloneBridge {
             body(AutoreleasingUnsafeMutablePointer(ptr))
         }
         try retainBridgeOutputAndThrowIfNeeded(err)
-        // Permanently retain the NSString backing the bridged Swift String.
-        // The `as NSString` cast on a String that *was* bridged from an
-        // NSString returns the same NSString instance — perfect for the
-        // passRetained leak. Then copy the value into a Swift-owned String
-        // so the caller's String storage is independent.
         _ = Unmanaged.passRetained(result as NSString)
         return String(result)
     }
@@ -188,9 +225,44 @@ public actor RcloneBridge {
     }
 }
 
-/// Convenience for piping a remote file to an arbitrary sink. Used by the
-/// loopback HTTP server.
 public extension RcloneBridge {
+    /// Downloads `remote:path` directly to `destURL` inside Go (zero NSData
+    /// allocations across gomobile) while reporting throttled progress.
+    func downloadFile(
+        remote: String,
+        path: String,
+        to destURL: URL,
+        totalSize: Int64,
+        onProgress: @escaping @Sendable (Double) -> Void
+    ) async throws {
+        let jobID = try startDownload(remote: remote, path: path, to: destURL)
+        if Task.isCancelled {
+            cancelDownload(jobID)
+            throw CancellationError()
+        }
+        try await withTaskCancellationHandler {
+            var lastReported = -1.0
+            while true {
+                try Task.checkCancellation()
+                let written = try downloadProgress(jobID)
+                if written < 0 {
+                    onProgress(1.0)
+                    return
+                }
+                if totalSize > 0 {
+                    let fraction = min(1.0, max(0.0, Double(written) / Double(totalSize)))
+                    if fraction - lastReported >= 0.01 || lastReported < 0 {
+                        lastReported = fraction
+                        onProgress(fraction)
+                    }
+                }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+        } onCancel: {
+            Task { await self.cancelDownload(jobID) }
+        }
+    }
+
     /// AsyncSequence of Data chunks. Caller is responsible for early
     /// cancellation; the underlying handle is closed automatically when the
     /// iterator is deinitialized or completes.

@@ -3,57 +3,76 @@ import RcloneShared
 
 struct RemoteListView: View {
     @Environment(ConfigStore.self) private var config
+    @Environment(FavoritesStore.self) private var favorites
     @State private var navPath: [BrowserStep] = []
     @State private var showImport = false
     @State private var showSettings = false
     @State private var editingRemote: RemoteSummary?
+    @State private var pendingDeleteRemote: RemoteSummary?
+    @State private var showDeleteConfirmation = false
 
     var body: some View {
         NavigationStack(path: $navPath) {
-            List {
-                Section("Remotes") {
-                    ForEach(config.remotes) { remote in
-                        NavigationLink(value: BrowserStep(remote: remote.name, path: "")) {
-                            RemoteRow(remote: remote)
+            Group {
+                if config.remotes.isEmpty {
+                    ContentUnavailableView {
+                        Label("No Remotes", systemImage: "externaldrive.badge.plus")
+                    } description: {
+                        Text("Add a remote manually or import an existing rclone.conf file.")
+                    } actions: {
+                        Button("Add Remote") {
+                            editingRemote = .init(name: "", type: "sftp")
                         }
-                        .swipeActions(edge: .trailing) {
-                            Button(role: .destructive) {
-                                Task { await config.deleteRemote(remote.name) }
-                            } label: {
-                                Label("Delete", systemImage: "trash")
+                        .buttonStyle(.borderedProminent)
+                    }
+                } else {
+                    List {
+                        Section("Remotes") {
+                            ForEach(config.remotes) { remote in
+                                NavigationLink(value: BrowserStep(remote: remote.name, path: "")) {
+                                    RemoteRow(remote: remote)
+                                }
+                                .swipeActions(edge: .trailing) {
+                                    Button(role: .destructive) {
+                                        pendingDeleteRemote = remote
+                                        showDeleteConfirmation = true
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                    Button {
+                                        editingRemote = remote
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
+                                    .tint(.orange)
+                                }
                             }
-                            Button {
-                                editingRemote = remote
-                            } label: {
-                                Label("Edit", systemImage: "pencil")
+                        }
+                        if let err = config.lastError {
+                            Section {
+                                Text(err)
+                                    .foregroundStyle(.red)
+                                    .font(.footnote)
                             }
-                            .tint(.orange)
                         }
                     }
-                }
-                if let err = config.lastError {
-                    Section { Text(err).foregroundStyle(.red).font(.footnote) }
                 }
             }
             .navigationTitle("Rclone Anywhere")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button {
+                    Button("Settings", systemImage: "gearshape") {
                         showSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
                     }
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Menu {
+                    Menu("Add", systemImage: "plus.circle") {
                         Button("Import rclone.conf…", systemImage: "square.and.arrow.down") {
                             showImport = true
                         }
                         Button("Add remote…", systemImage: "plus") {
                             editingRemote = .init(name: "", type: "sftp")
                         }
-                    } label: {
-                        Image(systemName: "plus.circle")
                     }
                 }
             }
@@ -69,45 +88,33 @@ struct RemoteListView: View {
             .sheet(item: $editingRemote) { remote in
                 RemoteEditorView(initial: remote)
             }
-        }
-        .environment(\.popToRoot, { navPath.removeAll() })
-    }
-}
-
-private struct RemoteRow: View {
-    let remote: RemoteSummary
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon(for: remote.type))
-                .frame(width: 28, height: 28)
-                .foregroundStyle(.tint)
-            VStack(alignment: .leading) {
-                Text(remote.name).font(.body)
-                Text(remote.type).font(.caption).foregroundStyle(.secondary)
+            .confirmationDialog(
+                "Delete Remote?",
+                isPresented: $showDeleteConfirmation,
+                titleVisibility: .visible,
+                presenting: pendingDeleteRemote
+            ) { remote in
+                Button("Delete \"\(remote.name)\"", role: .destructive) {
+                    Task {
+                        await config.deleteRemote(remote.name)
+                        favorites.removeAll(for: remote.name)
+                    }
+                    pendingDeleteRemote = nil
+                }
+                Button("Cancel", role: .cancel) {
+                    pendingDeleteRemote = nil
+                }
+            } message: { remote in
+                Text("This removes \"\(remote.name)\" from your rclone configuration and clears its favorites.")
             }
         }
-        .padding(.vertical, 2)
-    }
-
-    private func icon(for type: String) -> String {
-        return switch type {
-        case "sftp", "ssh": "externaldrive.connected.to.line.below"
-        case "s3": "cube.box"
-        case "crypt": "lock.shield"
-        case "webdav": "globe"
-        case "drive", "googlephotos", "googlecloudstorage": "cloud"
-        case "dropbox": "shippingbox"
-        case "onedrive", "azureblob": "cloud.bolt"
-        case "b2": "cylinder.split.1x2"
-        case "local": "internaldrive"
-        default: "externaldrive"
-        }
+        .environment(\.popToRoot, { navPath.removeAll() })
     }
 }
 
 #Preview {
     RemoteListView()
         .environment(ConfigStore.preview)
+        .environment(FavoritesStore.preview)
         .environment(LocalHTTPServer())
 }
