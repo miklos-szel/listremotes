@@ -19,6 +19,16 @@
       "screenshots": [],
       "versions": [
         {
+          "version": "0.2.0",
+          "buildVersion": "3",
+          "date": "2026-12-15T22:41:40Z",
+          "localizedDescription": "- Background downloads with progress and cancel, handled by rclone.\n- Faster, more reliable streaming to VLC and QuickLook. Seeking works via HTTP Range requests.\n- Sort files by name, date or size, and search within a folder.\n- Remote editor: masked secrets, custom fields, rename, and a confirmation before delete.\n- Import a config with \"Open in\" / \"Copy to\" Rclone Anywhere from other apps. You're asked before an existing config is replaced.\n- Settings: cache management and a debug log viewer.",
+          "downloadURL": "https://github.com/miklos-szel/rclone-anywhere/releases/download/v0.2.0/rclone-anywhere.ipa",
+          "size": 20807639,
+          "sha256": "a31f17553c9ddc1d873467838601b3e0b4411ab203d9f43208fef6ee455fd59c",
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.1.1",
           "buildVersion": "2",
           "date": "2026-09-01T20:18:24Z",
