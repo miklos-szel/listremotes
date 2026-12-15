@@ -1,0 +1,4 @@
+// Optional local Apple Developer signing overrides (gitignored).
+// Create Config/Local.xcconfig with:
+//   DEVELOPMENT_TEAM = YOUR_TEAM_ID
+#include? "Local.xcconfig"

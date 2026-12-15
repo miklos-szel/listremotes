@@ -50,6 +50,7 @@ cd "$BRIDGE_DIR"
 gomobile bind \
   -target=ios,iossimulator \
   -iosversion=17.0 \
+  -tags=http2legacy \
   -trimpath \
   -ldflags="-s -w" \
   -o "$OUT" \

@@ -21,6 +21,9 @@ public struct FileEntry: Codable, Identifiable, Hashable, Sendable {
 
     public var id: String { path + (isDir ? "/" : "") }
     public var modDate: Date { Date(timeIntervalSince1970: TimeInterval(modTime)) }
+    public var validModDate: Date? {
+        modTime > 0 ? Date(timeIntervalSince1970: TimeInterval(modTime)) : nil
+    }
 
     private enum CodingKeys: String, CodingKey {
         case name, path, isDir, size, modTime, mime

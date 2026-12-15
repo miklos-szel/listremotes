@@ -23,6 +23,7 @@ xcuserdata/
 *.xcuserdatad/
 *.xcuserprefs
 
-# Secrets — never commit a real rclone.conf
+# Secrets — never commit a real rclone.conf or local signing overrides
 rclone.conf
 *.conf
+Config/Local.xcconfig

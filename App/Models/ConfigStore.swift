@@ -5,50 +5,103 @@ import RcloneShared
 
 private let log = Logger(subsystem: "com.miklos-szel.rclone-anywhere", category: "ConfigStore")
 
+struct PendingConfigImport: Identifiable, Equatable {
+    let id = UUID()
+    let stagedURL: URL
+    let displayName: String
+}
+
 /// Holds the loaded rclone config in memory plus the on-disk location it came
 /// from. Single source of truth that the UI observes.
 @Observable
 @MainActor
 final class ConfigStore {
+    private static let maxConfigBytes = 2 * 1024 * 1024
+
     private(set) var remotes: [RemoteSummary] = []
     private(set) var configURL: URL?
     private(set) var lastError: String?
+    private(set) var isBootstrapping = true
+    var pendingImport: PendingConfigImport?
 
     /// True once a config has been imported (even if the remote list is empty).
     var hasConfig: Bool { configURL != nil }
 
     /// The on-disk config location is owned by `SharedConfigLocation` (App
-    /// Group container).
+    /// Group container or Application Support when unsigned).
     static var sharedConfigURL: URL { SharedConfigLocation.url }
 
     // ---------------------------------------------------------------------
     // Lifecycle
     // ---------------------------------------------------------------------
 
-    /// Called once on app start; loads whatever config we previously persisted
-    /// in the App Group container, if any.
+    /// Called once on app start; migrates legacy Documents files if needed and
+    /// loads whatever config was previously persisted.
     func bootstrap() async {
+        defer { isBootstrapping = false }
+        SharedConfigLocation.migrateLegacyDocumentsFilesIfNeeded()
         let url = Self.sharedConfigURL
-        log.info("bootstrap sharedConfigURL=\(url.path, privacy: .public) exists=\(FileManager.default.fileExists(atPath: url.path))")
-        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        let exists = FileManager.default.fileExists(atPath: url.path)
+        log.info("bootstrap config exists=\(exists)")
+        guard exists else { return }
+        SharedConfigLocation.applyDataProtection(to: url)
         await load(from: url)
-        log.info("bootstrap loaded remotes=\(self.remotes.count) error=\(self.lastError ?? "nil", privacy: .public)")
+        log.info("bootstrap loaded remotes=\(self.remotes.count)")
     }
 
-    /// Adopts a user-picked rclone.conf: copies it into the App Group, then
-    /// asks the embedded rclone to read it.
-    func importConfig(from sourceURL: URL) async {
-        let dest = Self.sharedConfigURL
-        do {
-            // Security-scoped resource for files coming via document picker.
-            let needsStop = sourceURL.startAccessingSecurityScopedResource()
-            defer { if needsStop { sourceURL.stopAccessingSecurityScopedResource() } }
+    /// Stages an externally opened config URL (`.onOpenURL`) for confirmation
+    /// if a config is already loaded, or imports immediately on first run.
+    func stageExternalImport(from url: URL) async {
+        guard url.isFileURL else {
+            log.info("ignoring non-file URL open")
+            return
+        }
 
-            if FileManager.default.fileExists(atPath: dest.path) {
-                try FileManager.default.removeItem(at: dest)
+        do {
+            let data = try readValidatedConfigData(from: url)
+            let stagingDir = FileManager.default.temporaryDirectory
+                .appendingPathComponent("config-imports", isDirectory: true)
+            try FileManager.default.createDirectory(at: stagingDir, withIntermediateDirectories: true)
+            let stagedURL = stagingDir.appendingPathComponent(UUID().uuidString + ".conf")
+            try data.write(to: stagedURL, options: .atomic)
+            SharedConfigLocation.applyDataProtection(to: stagedURL)
+
+            if hasConfig {
+                if let old = pendingImport {
+                    try? FileManager.default.removeItem(at: old.stagedURL)
+                }
+                pendingImport = PendingConfigImport(
+                    stagedURL: stagedURL,
+                    displayName: url.lastPathComponent
+                )
+            } else {
+                defer { try? FileManager.default.removeItem(at: stagedURL) }
+                await importData(data)
             }
-            try FileManager.default.copyItem(at: sourceURL, to: dest)
-            await load(from: dest)
+        } catch {
+            lastError = "Import failed: \(safeErrorMessage(error))"
+        }
+    }
+
+    func confirmPendingImport() async {
+        guard let pending = pendingImport else { return }
+        pendingImport = nil
+        defer { try? FileManager.default.removeItem(at: pending.stagedURL) }
+        await importConfig(from: pending.stagedURL)
+    }
+
+    func cancelPendingImport() {
+        guard let pending = pendingImport else { return }
+        pendingImport = nil
+        try? FileManager.default.removeItem(at: pending.stagedURL)
+    }
+
+    /// Adopts a user-picked rclone.conf: copies it into the protected container
+    /// atomically (rolling back on load error), then reloads remotes.
+    func importConfig(from sourceURL: URL) async {
+        do {
+            let data = try readValidatedConfigData(from: sourceURL)
+            await importData(data)
         } catch {
             lastError = "Import failed: \(safeErrorMessage(error))"
         }
@@ -56,16 +109,37 @@ final class ConfigStore {
 
     /// Writes the given text to the canonical config location and loads it.
     func importConfig(text: String) async {
-        let dest = Self.sharedConfigURL
-        do {
-            try text.data(using: .utf8)?.write(to: dest, options: .atomic)
-            await load(from: dest)
-        } catch {
-            lastError = "Save failed: \(safeErrorMessage(error))"
+        guard let data = text.data(using: .utf8) else {
+            lastError = "Save failed: invalid UTF-8 text"
+            return
         }
+        guard data.count <= Self.maxConfigBytes else {
+            lastError = "Save failed: config exceeds 2 MB limit"
+            return
+        }
+        await importData(data)
     }
 
-    /// Re-reads the config file (e.g. after iCloud sync detected a change).
+    /// Ensures an on-disk config exists and is loaded before creating a remote
+    /// via the in-app editor on first launch.
+    func ensureConfigLoadedForEditing() async throws {
+        if hasConfig {
+            let loaded = await RcloneBridge.shared.isLoaded
+            if loaded { return }
+        }
+        let dest = Self.sharedConfigURL
+        if !FileManager.default.fileExists(atPath: dest.path) {
+            try Data().write(to: dest, options: .atomic)
+            SharedConfigLocation.applyDataProtection(to: dest)
+        }
+        try await RcloneBridge.shared.loadConfig(at: dest)
+        let list = try await RcloneBridge.shared.listRemotes()
+        self.remotes = list.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        self.configURL = dest
+        self.lastError = nil
+    }
+
+    /// Re-reads the config file.
     func reload() async {
         guard let url = configURL else { return }
         await load(from: url)
@@ -84,6 +158,49 @@ final class ConfigStore {
     // private
     // ---------------------------------------------------------------------
 
+    private func readValidatedConfigData(from sourceURL: URL) throws -> Data {
+        let needsStop = sourceURL.startAccessingSecurityScopedResource()
+        defer { if needsStop { sourceURL.stopAccessingSecurityScopedResource() } }
+
+        let attrs = try FileManager.default.attributesOfItem(atPath: sourceURL.path)
+        if let size = (attrs[.size] as? NSNumber)?.intValue, size > Self.maxConfigBytes {
+            throw RcloneError.underlying("Config file exceeds 2 MB limit")
+        }
+        let data = try Data(contentsOf: sourceURL)
+        guard data.count <= Self.maxConfigBytes else {
+            throw RcloneError.underlying("Config file exceeds 2 MB limit")
+        }
+        return data
+    }
+
+    private func importData(_ data: Data) async {
+        let dest = Self.sharedConfigURL
+        let fm = FileManager.default
+        let hadExisting = fm.fileExists(atPath: dest.path)
+        let previousData = hadExisting ? (try? Data(contentsOf: dest)) : nil
+
+        do {
+            try data.write(to: dest, options: .atomic)
+            SharedConfigLocation.applyDataProtection(to: dest)
+            try await RcloneBridge.shared.loadConfig(at: dest)
+            let list = try await RcloneBridge.shared.listRemotes()
+            self.remotes = list.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            self.configURL = dest
+            self.lastError = nil
+            DebugLog.write("config imported: \(self.remotes.count) remotes", source: "Host")
+        } catch {
+            if let previousData {
+                try? previousData.write(to: dest, options: .atomic)
+                SharedConfigLocation.applyDataProtection(to: dest)
+                try? await RcloneBridge.shared.loadConfig(at: dest)
+            } else if !hadExisting {
+                try? fm.removeItem(at: dest)
+            }
+            self.lastError = "Import failed: \(safeErrorMessage(error))"
+            DebugLog.write("config import FAILED err=\(safeErrorMessage(error))", source: "Host")
+        }
+    }
+
     private func load(from url: URL) async {
         do {
             try await RcloneBridge.shared.loadConfig(at: url)
@@ -91,22 +208,19 @@ final class ConfigStore {
             self.remotes = list.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
             self.configURL = url
             self.lastError = nil
-            let names = self.remotes.map { $0.name }.joined(separator: ", ")
-            let count = self.remotes.count
-            DebugLog.write("config loaded: \(count) remotes — \(names)", source: "Host")
+            DebugLog.write("config loaded: \(self.remotes.count) remotes", source: "Host")
         } catch {
             self.lastError = "Load failed: \(safeErrorMessage(error))"
             DebugLog.write("config load FAILED err=\(safeErrorMessage(error))", source: "Host")
         }
     }
-
 }
 
 // MARK: - Preview helpers
 extension ConfigStore {
     static var preview: ConfigStore {
         let s = ConfigStore()
-        // Synchronously seed for SwiftUI previews — the real loader is async.
+        s.isBootstrapping = false
         s.remotes = [
             .init(name: "example-sftp", type: "sftp"),
             .init(name: "example-s3", type: "s3"),
