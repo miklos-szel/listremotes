@@ -143,7 +143,7 @@ SwiftUI ──► RcloneBridge (actor) ──► Rclone.xcframework (gomobile)
 ## Configuration storage
 
 `ConfigStore` writes the working config to the App Group container
-(`group.com.miklos-szel.rclone-anywhere`). When the FileProvider extension lands in
+(`group.com.sedge.rclone-anywhere`). When the FileProvider extension lands in
 Phase 2, both processes read from the same file. If the App Group entitlement
 isn't provisioned (e.g. running unsigned on a simulator without a team), the
 store falls back to `Documents/rclone.conf`.

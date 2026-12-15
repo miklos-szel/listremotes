@@ -88,7 +88,7 @@ targets:
       path: App/rclone-anywhere.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.miklos-szel.rclone-anywhere
+          - group.com.sedge.rclone-anywhere
         # NOTE: no iCloud entitlements here. iCloud capability requires a
         # paid Apple Developer account; personal/free teams can't sign with
         # it. The planned iCloud Drive auto-sync feature will need them
