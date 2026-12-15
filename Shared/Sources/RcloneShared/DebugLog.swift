@@ -6,7 +6,7 @@ import Foundation
 ///   xcrun devicectl device copy from \
 ///       --device <UDID> \
 ///       --domain-type appGroupDataContainer \
-///       --domain-identifier group.com.miklos-szel.rclone-anywhere \
+///       --domain-identifier group.com.sedge.rclone-anywhere \
 ///       --source debug.log \
 ///       --destination /tmp/
 ///
