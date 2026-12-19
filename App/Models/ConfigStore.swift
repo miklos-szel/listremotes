@@ -57,6 +57,7 @@ final class ConfigStore {
             return
         }
 
+        defer { removeInboxCopy(url) }
         do {
             let data = try readValidatedConfigData(from: url)
             let stagingDir = FileManager.default.temporaryDirectory
@@ -157,6 +158,19 @@ final class ConfigStore {
     // ---------------------------------------------------------------------
     // private
     // ---------------------------------------------------------------------
+
+    /// Some apps hand over a copy, which iOS leaves in our `Documents/Inbox`.
+    /// It holds the config's passwords, so don't keep it. Files opened in
+    /// place live elsewhere and are never touched.
+    private func removeInboxCopy(_ url: URL) {
+        let inbox = URL.documentsDirectory.appending(path: "Inbox").resolvingSymlinksInPath()
+        guard url.resolvingSymlinksInPath().deletingLastPathComponent().path == inbox.path else { return }
+        do {
+            try FileManager.default.removeItem(at: url)
+        } catch {
+            log.error("could not remove inbox copy: \(safeErrorMessage(error), privacy: .public)")
+        }
+    }
 
     private func readValidatedConfigData(from sourceURL: URL) throws -> Data {
         let needsStop = sourceURL.startAccessingSecurityScopedResource()

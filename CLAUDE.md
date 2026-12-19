@@ -156,6 +156,16 @@ The shipped `.ipa` must stay **unsigned** (no `embedded.mobileprovision`, no
 ID. Never publish the output of `Scripts/build-and-install.sh`; that's a
 dev-signed simulator build.
 
+### App Store release
+
+`Scripts/archive-ios.sh` builds the signed App Store archive and uploads it to
+TestFlight (`--no-upload` only exports the .ipa). `appstore/tools/` pushes the
+rest to App Store Connect: `metadata.py` (text from `appstore/listing.md`, age
+rating), `media.py` (screenshots), `pricing.py` (free, no France or China mainland) and
+`submit.py`. They need `.asc.env` (gitignored). This is separate from
+`release.sh`, which makes the unsigned SideStore build. App Review's test login
+goes only into App Store Connect, never into this public repo.
+
 ## Code conventions specific to this repo
 
 - **Single rclone source of truth.** Never reimplement an rclone behaviour in

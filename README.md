@@ -66,7 +66,8 @@ listremotes/
 │   ├── build-rclone-framework.sh       gomobile bind → Frameworks/Rclone.xcframework
 │   ├── build-and-install.sh            Build & install on simulator (--sim) or device (--device)
 │   ├── build-unsigned-ipa.sh           Build unsigned .ipa for AltStore/SideStore
-│   └── release.sh                      Tag, build, upload GitHub release, update apps.json
+│   ├── release.sh                      Tag, build, upload GitHub release, update apps.json
+│   └── archive-ios.sh                  Signed App Store archive, upload to TestFlight
 ├── Config/
 │   ├── Signing.xcconfig                Includes gitignored Local.xcconfig when present
 │   └── Local.xcconfig                  (gitignored) Optional DEVELOPMENT_TEAM override
