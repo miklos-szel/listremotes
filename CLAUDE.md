@@ -161,7 +161,7 @@ dev-signed simulator build.
 `Scripts/archive-ios.sh` builds the signed App Store archive and uploads it to
 TestFlight (`--no-upload` only exports the .ipa). `appstore/tools/` pushes the
 rest to App Store Connect: `metadata.py` (text from `appstore/listing.md`, age
-rating), `media.py` (screenshots), `pricing.py` (free, no France) and
+rating), `media.py` (screenshots), `pricing.py` (free, no France or China mainland) and
 `submit.py`. They need `.asc.env` (gitignored). This is separate from
 `release.sh`, which makes the unsigned SideStore build. App Review's test login
 goes only into App Store Connect, never into this public repo.

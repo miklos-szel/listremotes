@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Make the app Free and available everywhere except France. Safe to re-run.
+"""Make the app Free and available everywhere except France and China mainland. Safe to re-run.
 
 France needs a French encryption declaration, because rclone brings its own TLS, SSH and crypt code.
-Once that exists, switch France on in App Store Connect (Pricing and Availability).
+China mainland needs a security assessment and an AI services declaration (App Compliance).
+To add one later, take it out of EXCLUDED and re-run.
 """
 import json, sys
 from asc import api
 
 APP = '6849548868'
-EXCLUDED = {'FRA'}
+EXCLUDED = {'FRA', 'CHN'}
 
 
 def check(label, res):
@@ -39,7 +40,12 @@ else:
 
 s, _ = api('GET', f'/v1/apps/{APP}/appAvailabilityV2')
 if s == 200:
-    print('ok   availability already set')
+    rows = check('availability', api('GET', f'/v2/appAvailabilities/{APP}/territoryAvailabilities?limit=200&include=territory'))['data']
+    for r in rows:
+        t, want = r['relationships']['territory']['data']['id'], r['relationships']['territory']['data']['id'] not in EXCLUDED
+        if r['attributes']['available'] != want:
+            check(f"{t} {'on' if want else 'off'}", api('PATCH', f"/v1/territoryAvailabilities/{r['id']}", {'data': {
+                'type': 'territoryAvailabilities', 'id': r['id'], 'attributes': {'available': want}}}))
 else:
     terr = check('territories', api('GET', '/v1/territories?limit=200'))['data']
     ids = [t['id'] for t in terr]

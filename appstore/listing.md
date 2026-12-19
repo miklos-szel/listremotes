@@ -9,7 +9,7 @@ Version: the same as the GitHub release.
 | Bundle ID | at.sedge.listremotes |
 | SKU | listremotes-ios |
 | Category | Utilities, then Productivity |
-| Price | Free, all countries except France (encryption declaration) |
+| Price | Free, all countries except France (encryption declaration) and China mainland (security assessment, AI services declaration) |
 | App Privacy | Data Not Collected |
 | Support URL | https://apps.sedge.at/listremotes/support.html |
 | Privacy policy URL | https://apps.sedge.at/listremotes/privacy.html |
