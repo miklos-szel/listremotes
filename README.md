@@ -193,9 +193,12 @@ SwiftUI Views ──► Stores / FileCacheManager ──► RcloneBridge (actor)
   ensure `PRODUCT_BUNDLE_IDENTIFIER` and `appGroupID` (if keeping App Groups)
   belong to your publishing Apple Developer team (`Config/Local.xcconfig`), or
   remove the App Group entitlement until a helper extension is shipped.
-- **Trademark & export compliance:** confirm rclone trademark disclaimer/approval
-  and review `ITSAppUsesNonExemptEncryption` (standard HTTPS/SSH/crypt review)
-  before App Store submission.
+- **Trademark:** get written permission from the rclone project to use the name.
+- **Export compliance:** rclone brings its own encryption (TLS, SSH, crypt), so
+  answer App Store Connect's encryption questions for each build. Distribution
+  in France needs a French encryption declaration.
+- **Review access:** App Review needs a working remote. Put its login only in
+  App Store Connect's review notes, never in this repository.
 - **Read-only browsing:** no upload/write operations yet.
 - **In-process downloads:** downloads stop if iOS suspends the app.
 - **Binary size:** `_ "github.com/rclone/rclone/backend/all"` bundles every
@@ -206,7 +209,9 @@ SwiftUI Views ──► Stores / FileCacheManager ──► RcloneBridge (actor)
 Copyright (C) 2026 Miklos Szel
 
 Rclone Anywhere is free software, licensed under the
-[GNU General Public License, version 3](LICENSE). It comes with no warranty.
+[GNU General Public License, version 3](LICENSE), with an additional permission
+that allows [distribution through app stores](LICENSE-EXCEPTION.md). It comes
+with no warranty. Contributions are accepted under the same terms.
 
 It includes open-source components under their own licenses, among them
 **rclone** (MIT, https://github.com/rclone/rclone) and **golang.org/x/mobile**

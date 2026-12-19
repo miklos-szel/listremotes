@@ -12,6 +12,16 @@ struct SettingsView: View {
     @State private var cacheBytes: Int64 = 0
     @State private var showClearCacheConfirmation = false
 
+    private static let siteURL = URL(string: "https://apps.sedge.at/rclone-anywhere/")!
+    private static let sourceURL = URL(string: "https://github.com/miklos-szel/rclone-anywhere")!
+
+    private static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (\(build))"
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -24,6 +34,18 @@ struct SettingsView: View {
                         showClearCacheConfirmation = true
                     }
                     .disabled(cacheBytes == 0)
+                }
+
+                Section {
+                    LabeledContent("Version", value: Self.versionText)
+                    Link("Support", destination: Self.siteURL.appending(path: "support.html"))
+                    Link("Privacy Policy", destination: Self.siteURL.appending(path: "privacy.html"))
+                    Link("Open-Source Licenses", destination: Self.siteURL.appending(path: "licenses.html"))
+                    Link("Source Code (GPLv3)", destination: Self.sourceURL)
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text("Rclone Anywhere is free software under the GNU GPL, version 3, and comes with no warranty. It is an unofficial app, not made or endorsed by the rclone project.")
                 }
 
                 Section("Diagnostics") {

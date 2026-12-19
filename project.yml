@@ -41,7 +41,10 @@ targets:
     dependencies:
       - package: RcloneShared
       - framework: Frameworks/Rclone.xcframework
-        embed: true
+        # gomobile builds a static library: it is linked into the app binary.
+        # Embedding it as well ships an empty framework whose Info.plist has
+        # gomobile's placeholder MinimumOSVersion of 100.0.
+        embed: false
     info:
       path: App/Info.plist
       properties:
@@ -85,7 +88,9 @@ targets:
           - CFBundleURLName: com.miklos-szel.rclone-anywhere.scheme
             CFBundleURLSchemes:
               - rclone-anywhere
-        ITSAppUsesNonExemptEncryption: false
+        # ITSAppUsesNonExemptEncryption is left out on purpose: rclone brings its
+        # own TLS, SSH and crypt code, so App Store Connect's export compliance
+        # questions are answered for each build.
     entitlements:
       path: App/rclone-anywhere.entitlements
       properties:
