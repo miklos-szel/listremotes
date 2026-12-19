@@ -3,6 +3,14 @@
 Unofficial iOS app that browses rclone remotes. Wraps the upstream rclone Go
 library — every backend rclone supports works here unchanged.
 
+<p>
+  <img src="appstore/media/iphone-6.9/1.jpg" alt="Remotes" width="160">
+  <img src="appstore/media/iphone-6.9/2.jpg" alt="Browsing a folder" width="160">
+  <img src="appstore/media/iphone-6.9/3.jpg" alt="File preview" width="160">
+  <img src="appstore/media/iphone-6.9/4.jpg" alt="File actions" width="160">
+  <img src="appstore/media/iphone-6.9/5.jpg" alt="Favorites" width="160">
+</p>
+
 > **Naming note.** "rclone" is a registered trademark of Nick Craig-Wood. This
 > repository is a personal project; before any App Store submission, secure
 > permission from the rclone project or include a clear "unofficial" disclaimer
@@ -193,11 +201,14 @@ SwiftUI Views ──► Stores / FileCacheManager ──► RcloneBridge (actor)
 - **Binary size:** `_ "github.com/rclone/rclone/backend/all"` bundles every
   rclone backend (~40–60 MB in the app binary); trim imports if needed.
 
-## License notes
+## License
 
-This codebase glues open-source pieces together:
+Copyright (C) 2026 Miklos Szel
 
-- **rclone** — MIT — https://github.com/rclone/rclone
-- **golang.org/x/mobile** — BSD-3-Clause
+Rclone Anywhere is free software, licensed under the
+[GNU General Public License, version 3](LICENSE). It comes with no warranty.
 
-Add a `LICENSE` file before publishing.
+It includes open-source components under their own licenses, among them
+**rclone** (MIT, https://github.com/rclone/rclone) and **golang.org/x/mobile**
+(BSD-3-Clause). The full list with license texts is at
+https://apps.sedge.at/rclone-anywhere/licenses.html.
