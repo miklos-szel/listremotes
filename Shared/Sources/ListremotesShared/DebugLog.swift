@@ -21,7 +21,7 @@ public enum DebugLog {
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return f
     }()
-    private static let queue = DispatchQueue(label: "com.miklos-szel.rclone-anywhere.debuglog", qos: .utility)
+    private static let queue = DispatchQueue(label: "at.sedge.listremotes.debuglog", qos: .utility)
 
     public static func write(_ message: @autoclosure @escaping () -> String, source: String = "?") {
         let now = Date()

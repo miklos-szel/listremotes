@@ -1,8 +1,8 @@
 import SwiftUI
-import RcloneShared
+import ListremotesShared
 
 @main
-struct RcloneAnywhereApp: App {
+struct ListremotesApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var configStore = ConfigStore()
     @State private var favoritesStore = FavoritesStore()
@@ -30,7 +30,7 @@ struct RcloneAnywhereApp: App {
                         }
                     }
                 }
-                // "Open in Rclone Anywhere" / "Copy to Rclone Anywhere" from
+                // "Open in Listremotes" / "Copy to Listremotes" from
                 // any sharing app hands us a file URL here.
                 .onOpenURL { url in
                     Task { await configStore.stageExternalImport(from: url) }

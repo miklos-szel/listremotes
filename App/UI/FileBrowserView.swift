@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import RcloneShared
+import ListremotesShared
 
 private enum BrowserSortOrder: String, CaseIterable, Sendable {
     case name

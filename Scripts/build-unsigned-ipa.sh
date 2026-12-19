@@ -9,7 +9,7 @@
 # every level xcodebuild reads it from, strips any signing artifacts that
 # sneak in anyway, and hard-fails if it finds one in the finished archive.
 #
-# Output: build/unsigned-ipa/rclone-anywhere.ipa
+# Output: build/unsigned-ipa/listremotes.ipa
 #
 # This path is deliberately separate from build/DerivedData (used by
 # build-and-install.sh for signed simulator builds) so the two never collide.
@@ -19,16 +19,16 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 OUT_DIR="build/unsigned-ipa"
-ARCHIVE="$OUT_DIR/rclone-anywhere.xcarchive"
+ARCHIVE="$OUT_DIR/Listremotes.xcarchive"
 DERIVED="$OUT_DIR/DerivedData"
-IPA="$OUT_DIR/rclone-anywhere.ipa"
+IPA="$OUT_DIR/listremotes.ipa"
 
 if [[ ! -d Frameworks/Rclone.xcframework ]]; then
   echo "==> building Rclone.xcframework (one-time)"
   ./Scripts/build-rclone-framework.sh
 fi
 
-if [[ ! -d rclone-anywhere.xcodeproj ]]; then
+if [[ ! -d Listremotes.xcodeproj ]]; then
   echo "==> xcodegen generate"
   xcodegen generate
 fi
@@ -48,8 +48,8 @@ mkdir -p "$OUT_DIR"
 # the .app is pulled out of the .xcarchive and packaged into a .ipa by hand
 # below instead.
 xcodebuild archive \
-  -project rclone-anywhere.xcodeproj \
-  -scheme rclone-anywhere \
+  -project Listremotes.xcodeproj \
+  -scheme Listremotes \
   -configuration Release \
   -destination "generic/platform=iOS" \
   -archivePath "$ARCHIVE" \
@@ -61,7 +61,7 @@ xcodebuild archive \
   ENABLE_BITCODE=NO \
   1>/dev/null
 
-APP="$ARCHIVE/Products/Applications/rclone-anywhere.app"
+APP="$ARCHIVE/Products/Applications/Listremotes.app"
 if [[ ! -d "$APP" ]]; then
   echo "error: archived .app not found at $APP" >&2
   exit 1

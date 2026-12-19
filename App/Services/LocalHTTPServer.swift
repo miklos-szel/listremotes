@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import RcloneShared
+import ListremotesShared
 import Security
 
 /// Loopback-only HTTP server hosted inside the Go rclone bridge (`net/http` on

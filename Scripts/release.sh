@@ -21,7 +21,7 @@ cd "$ROOT"
 
 APPS_JSON="apps.json"
 PROJECT_YML="project.yml"
-BUNDLE_ID="com.miklos-szel.rclone-anywhere"
+BUNDLE_ID="at.sedge.listremotes"
 
 usage() { echo "usage: $0 <version> [notes-file]" >&2; exit 1; }
 
@@ -140,8 +140,8 @@ xcodegen generate >/dev/null
 echo "==> building unsigned IPA"
 ./Scripts/build-unsigned-ipa.sh
 
-IPA="build/unsigned-ipa/rclone-anywhere.ipa"
-APP_PLIST="build/unsigned-ipa/rclone-anywhere.xcarchive/Products/Applications/rclone-anywhere.app/Info.plist"
+IPA="build/unsigned-ipa/listremotes.ipa"
+APP_PLIST="build/unsigned-ipa/Listremotes.xcarchive/Products/Applications/Listremotes.app/Info.plist"
 [[ -f "$IPA" ]] || { echo "error: $IPA missing after build" >&2; exit 1; }
 [[ -f "$APP_PLIST" ]] || { echo "error: $APP_PLIST missing after build" >&2; exit 1; }
 
@@ -172,7 +172,7 @@ fi
 SIZE="$(stat -f%z "$IPA")"
 SHA256="$(shasum -a 256 "$IPA" | awk '{print $1}')"
 DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-DOWNLOAD_URL="https://github.com/miklos-szel/rclone-anywhere/releases/download/$TAG/rclone-anywhere.ipa"
+DOWNLOAD_URL="https://github.com/miklos-szel/listremotes/releases/download/$TAG/listremotes.ipa"
 
 if [[ -n "$NOTES_FILE" ]]; then
   NOTES="$(cat "$NOTES_FILE")"
@@ -197,7 +197,12 @@ jq --arg version "$VERSION" \
    --arg minOS "17.0" \
    --arg bundleId "$BUNDLE_ID" \
    '
-   (.apps[] | select(.bundleIdentifier == $bundleId) | .versions) |=
+   # The app was called Rclone Anywhere (com.miklos-szel.rclone-anywhere) up to
+   # 0.2.0. Those builds carry the old bundle ID, so drop them when the first
+   # Listremotes release takes over the entry.
+   if any(.apps[]; .bundleIdentifier == $bundleId) then .
+   else .apps[0].bundleIdentifier = $bundleId | .apps[0].versions = [] end
+   | (.apps[] | select(.bundleIdentifier == $bundleId) | .versions) |=
      ([{
         version: $version,
         buildVersion: $buildVersion,

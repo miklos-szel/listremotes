@@ -1,7 +1,9 @@
-# Rclone Anywhere (iOS)
+# Listremotes (iOS)
 
-Unofficial iOS app that browses rclone remotes. Wraps the upstream rclone Go
-library — every backend rclone supports works here unchanged.
+**A UI for [rclone](https://rclone.org) on iPhone and iPad.** Browse your rclone
+remotes, preview files, save or share them, and stream to VLC. Listremotes runs
+the rclone library itself, so it uses your existing `rclone.conf` and the
+backends rclone supports. It is named after the `rclone listremotes` command.
 
 <p>
   <img src="appstore/media/iphone-6.9/1.jpg" alt="Remotes" width="160">
@@ -11,14 +13,12 @@ library — every backend rclone supports works here unchanged.
   <img src="appstore/media/iphone-6.9/5.jpg" alt="Favorites" width="160">
 </p>
 
-> **Naming note.** "rclone" is a registered trademark of Nick Craig-Wood. This
-> repository is a personal project; before any App Store submission, secure
-> permission from the rclone project or include a clear "unofficial" disclaimer
-> in the App Store listing.
+> Listremotes is an independent project. It is not made, endorsed or supported by
+> the rclone project. Up to version 0.2.0 it was called Rclone Anywhere.
 
 ## Install
 
-Rclone Anywhere is being prepared for release as a **free App Store app**. In
+Listremotes is being prepared for release as a **free App Store app**. In
 the meantime, you can install unsigned builds via
 [SideStore](https://sidestore.io) (or AltStore), or build and sign it yourself
 from source with Xcode.
@@ -28,17 +28,17 @@ from source with Xcode.
 1. In SideStore, go to **Sources** → **+** and add:
 
    ```
-   https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/apps.json
+   https://raw.githubusercontent.com/miklos-szel/listremotes/main/apps.json
    ```
 
    Or tap this deep link on the device (opens SideStore directly to the
    add-source screen):
 
    ```
-   sidestore://source?url=https://raw.githubusercontent.com/miklos-szel/rclone-anywhere/main/apps.json
+   sidestore://source?url=https://raw.githubusercontent.com/miklos-szel/listremotes/main/apps.json
    ```
 
-2. Find **Rclone Anywhere** under the source and install.
+2. Find **Listremotes** under the source and install.
 
 The AltStore-source `.ipa` is deliberately **unsigned** — SideStore re-signs it
 on your device with your own Apple ID at install time. With a free Apple ID,
@@ -60,7 +60,7 @@ and `apps.json` for release automation.
 ## Repository layout
 
 ```
-rclone-anywhere/
+listremotes/
 ├── rclone-bridge/                      Go module + unit tests; exports C API via gomobile
 ├── Scripts/
 │   ├── build-rclone-framework.sh       gomobile bind → Frameworks/Rclone.xcframework
@@ -71,14 +71,14 @@ rclone-anywhere/
 │   ├── Signing.xcconfig                Includes gitignored Local.xcconfig when present
 │   └── Local.xcconfig                  (gitignored) Optional DEVELOPMENT_TEAM override
 ├── Frameworks/                         Output of build-rclone-framework.sh (gitignored)
-├── Shared/                             Local Swift package (RcloneShared)
+├── Shared/                             Local Swift package (ListremotesShared)
 ├── App/
 │   ├── Models/                         ConfigStore, FavoritesStore
 │   ├── Services/                       LocalHTTPServer, FileCacheManager
 │   ├── UI/                             SwiftUI screens + Components/
 │   └── Resources/                      Assets.xcassets, PrivacyInfo.xcprivacy
 ├── apps.json                           AltStore/SideStore source manifest
-└── project.yml                         XcodeGen spec; generates rclone-anywhere.xcodeproj
+└── project.yml                         XcodeGen spec; generates Listremotes.xcodeproj
 ```
 
 ## Prerequisites
@@ -104,7 +104,7 @@ EOF
 xcodegen generate
 
 # 4. Open in Xcode.
-open rclone-anywhere.xcodeproj
+open Listremotes.xcodeproj
 ```
 
 `Config/Local.xcconfig` is gitignored so your Team ID stays local while
@@ -126,7 +126,7 @@ On first launch, you can:
 - Pick `rclone.conf` from the Files app,
 - Paste the config text directly,
 - Build a remote in-app, or
-- Use "Open in Rclone Anywhere" / "Copy to Rclone Anywhere" from another app
+- Use "Open in Listremotes" / "Copy to Listremotes" from another app
   (prompts before replacing an existing config).
 
 ## Go bridge & tests
@@ -193,7 +193,9 @@ SwiftUI Views ──► Stores / FileCacheManager ──► RcloneBridge (actor)
   ensure `PRODUCT_BUNDLE_IDENTIFIER` and `appGroupID` (if keeping App Groups)
   belong to your publishing Apple Developer team (`Config/Local.xcconfig`), or
   remove the App Group entitlement until a helper extension is shipped.
-- **Trademark:** get written permission from the rclone project to use the name.
+- **Trademark:** "rclone" is a trademark of its owner. Use it only to describe
+  what the app works with, never in the app's name or icon, and keep the
+  "not affiliated" note in the listing.
 - **Export compliance:** rclone brings its own encryption (TLS, SSH, crypt), so
   answer App Store Connect's encryption questions for each build. Distribution
   in France needs a French encryption declaration.
@@ -208,7 +210,7 @@ SwiftUI Views ──► Stores / FileCacheManager ──► RcloneBridge (actor)
 
 Copyright (C) 2026 Miklos Szel
 
-Rclone Anywhere is free software, licensed under the
+Listremotes is free software, licensed under the
 [GNU General Public License, version 3](LICENSE), with an additional permission
 that allows [distribution through app stores](LICENSE-EXCEPTION.md). It comes
 with no warranty. Contributions are accepted under the same terms.
@@ -216,4 +218,4 @@ with no warranty. Contributions are accepted under the same terms.
 It includes open-source components under their own licenses, among them
 **rclone** (MIT, https://github.com/rclone/rclone) and **golang.org/x/mobile**
 (BSD-3-Clause). The full list with license texts is at
-https://apps.sedge.at/rclone-anywhere/licenses.html.
+https://apps.sedge.at/listremotes/licenses.html.

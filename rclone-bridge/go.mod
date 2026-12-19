@@ -1,4 +1,4 @@
-module github.com/p/rclone-manager/bridge
+module github.com/miklos-szel/listremotes/rclone-bridge
 
 go 1.25.0
 

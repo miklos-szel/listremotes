@@ -1,5 +1,5 @@
 import SwiftUI
-import RcloneShared
+import ListremotesShared
 
 /// Lightweight per-remote editor. Recognizes common backends and surfaces their
 /// canonical fields; supports adding custom keys and deleting optional fields.

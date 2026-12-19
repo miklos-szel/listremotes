@@ -1,5 +1,5 @@
 import SwiftUI
-import RcloneShared
+import ListremotesShared
 
 struct ContentView: View {
     @Environment(ConfigStore.self) private var config

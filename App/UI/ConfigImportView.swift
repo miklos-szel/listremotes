@@ -1,6 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import RcloneShared
+import ListremotesShared
 
 /// First-run / re-import screen. Three paths: pick a file, paste INI text, or
 /// open the in-app editor (which calls back into ConfigStore via SetRemote).
@@ -73,7 +73,7 @@ struct ConfigImportView: View {
             Text("Add an rclone.conf to get started")
                 .font(.title3)
                 .multilineTextAlignment(.center)
-            Text("Rclone Anywhere talks to remotes using the embedded rclone library — the same config file you'd use on a desktop.")
+            Text("Listremotes is a UI for rclone. It reads the same config file you use on a desktop.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .font(.callout)

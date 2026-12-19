@@ -5,12 +5,12 @@ import PackageDescription
 // by Scripts/build-rclone-framework.sh and declared here as a binary target
 // so this package compiles standalone.
 let package = Package(
-    name: "RcloneShared",
+    name: "ListremotesShared",
     platforms: [
         .iOS(.v17),
     ],
     products: [
-        .library(name: "RcloneShared", targets: ["RcloneShared"]),
+        .library(name: "ListremotesShared", targets: ["ListremotesShared"]),
     ],
     targets: [
         .binaryTarget(
@@ -18,9 +18,9 @@ let package = Package(
             path: "../Frameworks/Rclone.xcframework"
         ),
         .target(
-            name: "RcloneShared",
+            name: "ListremotesShared",
             dependencies: ["Rclone"],
-            path: "Sources/RcloneShared"
+            path: "Sources/ListremotesShared"
         ),
     ]
 )

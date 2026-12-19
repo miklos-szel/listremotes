@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import RcloneShared
+import ListremotesShared
 
 /// Lightweight diagnostic and storage management sheet.
 struct SettingsView: View {
@@ -12,8 +12,8 @@ struct SettingsView: View {
     @State private var cacheBytes: Int64 = 0
     @State private var showClearCacheConfirmation = false
 
-    private static let siteURL = URL(string: "https://apps.sedge.at/rclone-anywhere/")!
-    private static let sourceURL = URL(string: "https://github.com/miklos-szel/rclone-anywhere")!
+    private static let siteURL = URL(string: "https://apps.sedge.at/listremotes/")!
+    private static let sourceURL = URL(string: "https://github.com/miklos-szel/listremotes")!
 
     private static var versionText: String {
         let info = Bundle.main.infoDictionary
@@ -45,7 +45,7 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("Rclone Anywhere is free software under the GNU GPL, version 3, and comes with no warranty. It is an unofficial app, not made or endorsed by the rclone project.")
+                    Text("Listremotes is a UI for rclone. It is free software under the GNU GPL, version 3, and comes with no warranty. It is not made or endorsed by the rclone project.")
                 }
 
                 Section("Diagnostics") {

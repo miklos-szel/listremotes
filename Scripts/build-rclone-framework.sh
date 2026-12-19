@@ -2,7 +2,7 @@
 # Builds rclone.xcframework from rclone-bridge/ via gomobile.
 #
 # Outputs:
-#   rclone-anywhere/Frameworks/Rclone.xcframework
+#   listremotes/Frameworks/Rclone.xcframework
 #
 # Idempotent: re-running just rebuilds. Pass --clean to nuke the framework
 # first.

@@ -42,7 +42,7 @@ fi
 echo "==> xcodegen generate"
 xcodegen generate >/dev/null
 
-BUNDLE_ID="com.miklos-szel.rclone-anywhere"
+BUNDLE_ID="at.sedge.listremotes"
 
 if [[ -n "$DEVICE" ]]; then
   if [[ -z "$TEAM" ]]; then
@@ -51,8 +51,8 @@ if [[ -n "$DEVICE" ]]; then
   fi
   echo "==> target device: $DEVICE (team: $TEAM)"
   xcodebuild \
-    -project rclone-anywhere.xcodeproj \
-    -scheme rclone-anywhere \
+    -project Listremotes.xcodeproj \
+    -scheme Listremotes \
     -destination "platform=iOS,id=$DEVICE" \
     -configuration Debug \
     CODE_SIGN_STYLE=Automatic \
@@ -61,7 +61,7 @@ if [[ -n "$DEVICE" ]]; then
     -derivedDataPath build/DerivedData \
     build
 
-  APP=build/DerivedData/Build/Products/Debug-iphoneos/rclone-anywhere.app
+  APP=build/DerivedData/Build/Products/Debug-iphoneos/Listremotes.app
   if [[ ! -d "$APP" ]]; then
     echo "error: built .app not found at $APP" >&2
     exit 1
@@ -95,8 +95,8 @@ echo "==> target simulator: $SIM"
 echo "==> xcodebuild (simulator)"
 if [[ -n "$TEAM" ]]; then
   xcodebuild \
-    -project rclone-anywhere.xcodeproj \
-    -scheme rclone-anywhere \
+    -project Listremotes.xcodeproj \
+    -scheme Listremotes \
     -destination "platform=iOS Simulator,id=$SIM" \
     -configuration Debug \
     CODE_SIGN_STYLE=Automatic \
@@ -105,8 +105,8 @@ if [[ -n "$TEAM" ]]; then
     build 1>/dev/null
 else
   xcodebuild \
-    -project rclone-anywhere.xcodeproj \
-    -scheme rclone-anywhere \
+    -project Listremotes.xcodeproj \
+    -scheme Listremotes \
     -destination "platform=iOS Simulator,id=$SIM" \
     -configuration Debug \
     CODE_SIGN_STYLE=Manual \
@@ -118,7 +118,7 @@ else
     build 1>/dev/null
 fi
 
-APP=build/DerivedData/Build/Products/Debug-iphonesimulator/rclone-anywhere.app
+APP=build/DerivedData/Build/Products/Debug-iphonesimulator/Listremotes.app
 
 # Simulator builds without a provisioned App Group need ad-hoc re-signing with
 # just the App Group entitlement so SharedConfigLocation resolves to the App Group.
@@ -132,7 +132,7 @@ if ! codesign -d --entitlements :- "$APP" 2>/dev/null | grep -q "com.apple.secur
 <dict>
   <key>com.apple.security.application-groups</key>
   <array>
-    <string>group.com.sedge.rclone-anywhere</string>
+    <string>group.at.sedge.listremotes</string>
   </array>
 </dict>
 </plist>

@@ -26,7 +26,7 @@ import Rclone
 public actor RcloneBridge {
     public static let shared = RcloneBridge()
 
-    private let bridgeQueue: DispatchSerialQueue = DispatchSerialQueue(label: "com.miklos-szel.rclone-anywhere.bridge")
+    private let bridgeQueue: DispatchSerialQueue = DispatchSerialQueue(label: "at.sedge.listremotes.bridge")
 
     public nonisolated var unownedExecutor: UnownedSerialExecutor {
         bridgeQueue.asUnownedSerialExecutor()

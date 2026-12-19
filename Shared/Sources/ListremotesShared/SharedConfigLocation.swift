@@ -3,14 +3,14 @@ import Foundation
 /// Single source of truth for *where* `rclone.conf` lives on disk.
 ///
 /// Preference order:
-/// 1. App Group container (`group.com.sedge.rclone-anywhere`). This is the
+/// 1. App Group container (`group.at.sedge.listremotes`). This is the
 ///    canonical location when the App Group entitlement is provisioned and is
 ///    what any future helper extension would read from.
 /// 2. Per-process `Application Support/`. Fallback for unsigned development
 ///    builds where the App Group container isn't created. Keeps credentials out
 ///    of `Documents/`.
 public enum SharedConfigLocation {
-    public static let appGroupID = "group.com.sedge.rclone-anywhere"
+    public static let appGroupID = "group.at.sedge.listremotes"
     public static let configFileName = "rclone.conf"
 
     public static var containerDirectory: URL {

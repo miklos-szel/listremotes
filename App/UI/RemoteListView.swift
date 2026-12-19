@@ -1,5 +1,5 @@
 import SwiftUI
-import RcloneShared
+import ListremotesShared
 
 struct RemoteListView: View {
     @Environment(ConfigStore.self) private var config
@@ -58,7 +58,7 @@ struct RemoteListView: View {
                     }
                 }
             }
-            .navigationTitle("Rclone Anywhere")
+            .navigationTitle("Listremotes")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Settings", systemImage: "gearshape") {
