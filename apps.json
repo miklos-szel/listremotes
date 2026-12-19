@@ -53,9 +53,7 @@
         "entitlements": [
           "com.apple.security.application-groups"
         ],
-        "privacy": {
-          "NSPhotoLibraryUsageDescription": "Used only if you pick photos to upload to a remote."
-        }
+        "privacy": {}
       }
     }
   ],

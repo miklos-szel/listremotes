@@ -15,7 +15,7 @@ Version: the same as the GitHub release.
 | Privacy policy URL | https://apps.sedge.at/listremotes/privacy.html |
 | Marketing URL | https://apps.sedge.at/listremotes/ |
 | Copyright | 2026 Miklos Szel |
-| Keywords | sftp,s3,webdav,backblaze,b2,crypt,ftp,cloud,storage,files,browser,nas,vlc,stream,server,viewer |
+| Keywords | sftp,s3,webdav,ftp,ssh,crypt,cloud,storage,files,browser,nas,stream,server,viewer,media,preview |
 
 ## Promotional text
 
@@ -56,5 +56,17 @@ Listremotes is an independent app. It is not made, endorsed or supported by the 
 
 ## Review notes
 
-Listremotes is a UI for rclone, the open-source file transfer tool. It needs a storage account to
-show anything. Put the test login only in App Store Connect, never in this repository.
+Listremotes is a free UI for rclone, the open-source file transfer tool. It is for people who already use rclone on a computer and want to open the files on their own storage from an iPhone or iPad.
+
+The app has no accounts and no purchases. It shows nothing until a storage connection ("remote") is set up, so we provide a test configuration with read-only access.
+
+To test:
+1. Open the app and choose to paste a configuration.
+2. Paste the test configuration and save it.
+3. Tap the remote, open a folder and tap a file to preview it. The file's menu has Save to Files, Share and Open in VLC (needs the free VLC app).
+
+The app connects only to the storage in the configuration. It reads files and does not upload, change or delete them on the storage. There are no regional differences, regulated content or third-party content. The open-source licenses and the privacy policy are linked in Settings.
+
+## Not sent to Apple by the scripts
+
+App Review needs the test configuration. Enter it only in App Store Connect, never in this repository.

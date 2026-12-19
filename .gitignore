@@ -27,3 +27,7 @@ xcuserdata/
 rclone.conf
 *.conf
 Config/Local.xcconfig
+
+# App Store Connect API key settings
+.asc.env
+__pycache__/
