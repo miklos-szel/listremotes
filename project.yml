@@ -1,6 +1,6 @@
-name: rclone-anywhere
+name: Listremotes
 options:
-  bundleIdPrefix: com.miklos-szel
+  bundleIdPrefix: at.sedge
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -23,14 +23,14 @@ settings:
 # Local SPM packages — code shared between the app and (future) extension.
 # ---------------------------------------------------------------------------
 packages:
-  RcloneShared:
+  ListremotesShared:
     path: Shared
 
 # ---------------------------------------------------------------------------
 # Targets
 # ---------------------------------------------------------------------------
 targets:
-  rclone-anywhere:
+  Listremotes:
     type: application
     platform: iOS
     sources:
@@ -39,7 +39,7 @@ targets:
       - path: App/Resources
         optional: true
     dependencies:
-      - package: RcloneShared
+      - package: ListremotesShared
       - framework: Frameworks/Rclone.xcframework
         # gomobile builds a static library: it is linked into the app binary.
         # Embedding it as well ships an empty framework whose Info.plist has
@@ -48,7 +48,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Rclone Anywhere
+        CFBundleDisplayName: Listremotes
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIApplicationSceneManifest:
@@ -68,7 +68,7 @@ targets:
         LSApplicationQueriesSchemes:
           - vlc-x-callback
           - vlc
-        # Register Rclone Anywhere as a target for "Copy to..." / "Open in..."
+        # Register Listremotes as a target for "Copy to..." / "Open in..."
         # from any app showing a text or data file (Files, Preview, Mail, …).
         # We accept text & data broadly so users can pick a config file even
         # if the source app reports a generic UTI.
@@ -82,27 +82,27 @@ targets:
               - public.data
               - public.content
             CFBundleTypeIconFiles: []
-        # Rclone Anywhere declares its own custom scheme for FileProvider wake-up
+        # Listremotes declares its own custom scheme for FileProvider wake-up
         # in Phase 2; harmless to register early.
         CFBundleURLTypes:
-          - CFBundleURLName: com.miklos-szel.rclone-anywhere.scheme
+          - CFBundleURLName: at.sedge.listremotes.scheme
             CFBundleURLSchemes:
-              - rclone-anywhere
+              - listremotes
         # ITSAppUsesNonExemptEncryption is left out on purpose: rclone brings its
         # own TLS, SSH and crypt code, so App Store Connect's export compliance
         # questions are answered for each build.
     entitlements:
-      path: App/rclone-anywhere.entitlements
+      path: App/Listremotes.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.com.sedge.rclone-anywhere
+          - group.at.sedge.listremotes
         # NOTE: no iCloud entitlements here. iCloud capability requires a
         # paid Apple Developer account; personal/free teams can't sign with
         # it. The planned iCloud Drive auto-sync feature will need them
         # back, but that's a paid-team-only feature anyway.
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.miklos-szel.rclone-anywhere
+        PRODUCT_BUNDLE_IDENTIFIER: at.sedge.listremotes
         TARGETED_DEVICE_FAMILY: "1,2"
         # Embed the local SwiftUI previews framework when building Debug.
         ENABLE_PREVIEWS: YES

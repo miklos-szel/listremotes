@@ -4,8 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project at a glance
 
-This repository is **Rclone Anywhere**, an iOS app that browses rclone
-remotes (preview, save, share, open-in-VLC). The defining constraint of the
+This repository is **Listremotes** (called Rclone Anywhere up to 0.2.0), a UI
+for rclone on iOS: browse remotes, preview, save, share, open in VLC. Don't put
+"rclone" in the app's name: it is a trademark of its owner. The defining constraint of the
 project is that all remote-protocol logic lives in upstream rclone (Go) —
 never reimplemented in Swift. rclone is compiled to a binary xcframework and
 called from Swift via gomobile.
@@ -32,7 +33,7 @@ All commands run from the repo root.
 xcodegen generate
 
 # Open in Xcode and run on a simulator from there.
-open rclone-anywhere.xcodeproj
+open Listremotes.xcodeproj
 ```
 
 There is no test target yet. `gofmt -l rclone-bridge/` is the only standalone
@@ -78,7 +79,7 @@ generated symbols, so it's a one-file change.
 To verify the exact generated signatures after a rebuild, read
 `Frameworks/Rclone.xcframework/ios-arm64_x86_64-simulator/Rclone.framework/Headers/Bridge.objc.h`.
 
-### "No such module 'Rclone' / 'RcloneShared'" is normal pre-build
+### "No such module 'Rclone' / 'ListremotesShared'" is normal pre-build
 
 SourceKit (and tools like this CLI) report these errors any time you read
 Swift files before `build-rclone-framework.sh` has produced
@@ -92,8 +93,8 @@ sandbox quirks and be shared with any future helper extension. Read/written
 exclusively via `ConfigStore.sharedConfigURL`. The App Group ID **must
 match** in two places:
 
-- `project.yml` → `targets.rclone-anywhere.entitlements.properties`
-- `Shared/Sources/RcloneShared/SharedConfigLocation.swift` → `appGroupID`
+- `project.yml` → `targets.Listremotes.entitlements.properties`
+- `Shared/Sources/ListremotesShared/SharedConfigLocation.swift` → `appGroupID`
 
 When the App Group isn't provisioned (unsigned simulator build),
 `sharedConfigURL` falls back to `Documents/rclone.conf` — keep that fallback
@@ -130,7 +131,7 @@ iCloud/ubiquity ones. The fix is to ad-hoc re-codesign after build with
 
 ```bash
 codesign --force --sign - --entitlements <minimal-plist> \
-  rclone-anywhere.app
+  Listremotes.app
 ```
 
 `Scripts/build-and-install.sh` automates this. On a real-team signed build

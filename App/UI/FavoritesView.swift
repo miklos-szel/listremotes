@@ -1,5 +1,5 @@
 import SwiftUI
-import RcloneShared
+import ListremotesShared
 
 struct FavoritesView: View {
     @Environment(FavoritesStore.self) private var favorites

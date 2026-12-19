@@ -1,5 +1,5 @@
 import SwiftUI
-import RcloneShared
+import ListremotesShared
 
 struct FileRow: View {
     let entry: FileEntry

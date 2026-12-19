@@ -1,9 +1,9 @@
 import Foundation
 import Observation
 import OSLog
-import RcloneShared
+import ListremotesShared
 
-private let log = Logger(subsystem: "com.miklos-szel.rclone-anywhere", category: "ConfigStore")
+private let log = Logger(subsystem: "at.sedge.listremotes", category: "ConfigStore")
 
 struct PendingConfigImport: Identifiable, Equatable {
     let id = UUID()

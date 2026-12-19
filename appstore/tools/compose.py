@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 CHROME = os.environ.get('CHROME_PATH', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 SLOTS = {'iphone': ('iphone-6.9', 1320, 2868, 92, 1060, 120), 'ipad': ('ipad-13', 2064, 2752, 112, 1640, 52)}
 SHOTS = [
-    ('remotes', 'All your remotes in one place'),
+    ('remotes', 'A UI for your rclone remotes'),
     ('browse', 'Browse your files anywhere'),
     ('preview', 'Preview without leaving the app'),
     ('actions', 'Save, share or stream to VLC'),

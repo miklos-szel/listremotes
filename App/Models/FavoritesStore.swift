@@ -1,9 +1,9 @@
 import Foundation
 import Observation
 import OSLog
-import RcloneShared
+import ListremotesShared
 
-private let log = Logger(subsystem: "com.miklos-szel.rclone-anywhere", category: "FavoritesStore")
+private let log = Logger(subsystem: "at.sedge.listremotes", category: "FavoritesStore")
 
 struct FavoriteGroup: Identifiable, Sendable {
     let remote: String

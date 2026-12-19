@@ -1,5 +1,5 @@
 import SwiftUI
-import RcloneShared
+import ListremotesShared
 
 /// Single-item preview backed by QuickLook. Downloads the file to a protected,
 /// bounded cache first because QuickLook doesn't reliably render images from

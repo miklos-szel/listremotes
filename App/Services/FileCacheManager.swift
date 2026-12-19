@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import RcloneShared
+import ListremotesShared
 
 /// Manages on-disk preview and export caches off the main actor with SHA-256
 /// keys, size+modTime validation, data protection, and a bounded LRU budget.
